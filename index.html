@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Referrer-Policy" content="no-referrer">
+<meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()">
+<title>Fiche d'adhésion – Bitam Assistance Fraternelle (BAF)</title>
+<meta name="claude:search" content="Formulaire d'adhésion en ligne de l'association Bitam Assistance Fraternelle (BAF), une chaîne de solidarité. On remplit nom, prénom, naissance, profession, téléphone, quartier, contact d'urgence et cotisation, puis on envoie la fiche par e-mail. Cadre doré et vert, logo BTM.">
+<link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+<div class="sheet"><div class="in"><div class="in2">
+<img class="logo" alt="Logo Bitam Assistance Fraternelle (BTM)" src="assets/logo-baf.jpg">
+<h1>Fiche d'adhésion d'une<br>chaîne de solidarité</h1>
+<div class="sub">Bitam Assistance Fraternelle (BAF)</div>
+<hr>
+
+<form id="f" novalidate>
+<label for="nom">Nom : <span class="req">*</span></label><input id="nom" type="text" autocomplete="family-name">
+<label for="prenom">Prénom : <span class="req">*</span></label><input id="prenom" type="text" autocomplete="given-name">
+<div class="row">
+<div><label for="dn">Date de naissance :</label><input id="dn" type="date"></div>
+<div><label for="ln">Lieu de naissance :</label><input id="ln" type="text"></div>
+</div>
+<label for="prof">Profession :</label><input id="prof" type="text">
+<label for="tel">Téléphone : <span class="req">*</span></label><input id="tel" type="tel" autocomplete="tel" inputmode="tel">
+<label for="quartier">Quartier / Village :</label><input id="quartier" type="text">
+<label for="urg">Personne à contacter en cas d'urgence :</label><input id="urg" type="text" placeholder="Nom et téléphone">
+<label for="cot">Montant de la cotisation :</label><input id="cot" type="text" inputmode="decimal" placeholder="ex. 5 000 FCFA">
+<div class="row">
+<div><label for="sig">Signature de l'adhérent : <span class="req">*</span></label><input id="sig" type="text" placeholder="Tapez votre nom complet"></div>
+<div><label for="bur">Date et Signature du Bureau :</label><input id="bur" type="text" placeholder="Réservé au bureau"></div>
+</div>
+<div class="eng"><label><input id="eng" type="checkbox"><span><b>Engagement :</b> Je m'engage à respecter le règlement intérieur et à participer aux activités de solidarité de l'association. <span class="req req-red">*</span></span></label></div>
+<div class="hp" aria-hidden="true"><label>Ne pas remplir<input type="text" id="site_web" tabindex="-1" autocomplete="off"></label></div>
+<div class="msg" id="msg" role="alert"></div>
+<div class="btns"><button type="button" class="cancel" id="cancel">Annuler</button><button type="submit" class="submit">Envoyer</button></div>
+</form>
+
+<div class="done" id="done" hidden>
+<div id="ok" hidden><h2>Merci !</h2><p>Votre fiche d'adhésion a bien été envoyée à l'association Bitam Assistance Fraternelle.</p>
+<button class="submit" id="again" type="button">Remplir une autre fiche</button></div>
+<div id="ko" hidden><h2>L'envoi n'a pas abouti</h2><p>Vérifiez votre connexion. Vous pouvez envoyer la fiche par e-mail à <b>chrysatallogho@gmail.com</b>.</p>
+<textarea id="out" readonly></textarea>
+<button class="submit" id="mail" type="button">Envoyer par e-mail</button><button class="cancel" id="copy" type="button">Copier le texte</button><br><button class="cancel" id="back" type="button">Revenir à ma fiche</button></div>
+</div>
+
+<dialog id="sendPopup" class="send-popup" aria-labelledby="sendPopupTitle" aria-describedby="sendPopupText">
+  <div class="send-popup-icon" id="sendPopupIcon" aria-hidden="true"></div>
+  <h2 id="sendPopupTitle"></h2>
+  <p id="sendPopupText"></p>
+  <button type="button" class="submit" id="sendPopupClose">OK</button>
+</dialog>
+
+<p class="foot">Document officiel — BAF | Bitam Assistance Fraternelle — Fiche à compléter et à remettre au bureau de l'association</p>
+</div></div></div>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
