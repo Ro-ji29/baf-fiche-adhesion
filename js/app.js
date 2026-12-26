@@ -1,12 +1,18 @@
 /* Fiche d'adhésion BAF – logique du formulaire (validation, collecte, envoi). Réglages : js/config.js */
 var TO=(window.BAF_CONFIG||{}).to||'chrysatallogho@gmail.com';
-var EMAILJS=(window.BAF_CONFIG||{}).emailjs||{service:'',template:'',key:''};
+var EMAILJS_CONFIG=(window.BAF_CONFIG||{}).emailjs||{};
+var EMAILJS={
+  publicKey:EMAILJS_CONFIG.publicKey||EMAILJS_CONFIG.key||'',
+  serviceId:EMAILJS_CONFIG.serviceId||EMAILJS_CONFIG.service||'',
+  templateId:EMAILJS_CONFIG.templateId||EMAILJS_CONFIG.template||''
+};
 
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i)};
 var form=$('f'),msg=$('msg'),sendBtn=document.querySelector('.submit');
 var mailtoResult=null;
+var isSending=false;
 var LEGACY_DRAFT='baf_fiche_brouillon';
 
 /* ---------- utilitaires ---------- */
@@ -175,22 +181,24 @@ function post(url,payload,json){
       if(!r.ok||j.success===false||j.success==='false')throw new Error('HTTP '+r.status);return j})});
 }
 function send(subject,body,data){
-  if(EMAILJS.service&&EMAILJS.template&&EMAILJS.key){
-    var p=Object.assign({},data,{subject:subject,message:body,to_email:TO});
+  if(EMAILJS.serviceId&&EMAILJS.templateId&&EMAILJS.publicKey){
+    var p={
+      subject:subject,message:body,to_email:TO,
+      nom:data.Nom,prenom:data['Prénom'],date_naissance:data['Date de naissance'],
+      lieu_naissance:data['Lieu de naissance'],profession:data.Profession,
+      telephone:data['Téléphone'],quartier:data['Quartier / Village'],
+      urgence:data["Personne à contacter en cas d'urgence"],cotisation:data['Montant de la cotisation'],
+      signature_adherent:data["Signature de l'adhérent"],bureau:data['Date et Signature du Bureau'],
+      engagement:data.Engagement,date_fiche:data['Date de la fiche']
+    };
     return post('https://api.emailjs.com/api/v1.0/email/send',{
-      service_id:EMAILJS.service,
-      template_id:EMAILJS.template,
-      user_id:EMAILJS.key,
+      service_id:EMAILJS.serviceId,
+      template_id:EMAILJS.templateId,
+      user_id:EMAILJS.publicKey,
       template_params:p
     });
   }
-  var payload=Object.assign({
-    _subject:subject,
-    _template:'table',
-    _captcha:'false',
-    _honey:$('site_web')?$('site_web').value:''
-  },data,{_message_structured:body});
-  return post('https://formsubmit.co/ajax/'+encodeURIComponent(TO),payload);
+  return Promise.reject(new Error('EmailJS non configuré'));
 }
 function retry(fn,n){return fn().catch(function(e){if(n<=0)throw e;return new Promise(function(r){setTimeout(r,1200)}).then(function(){return retry(fn,n-1)})})}
 
@@ -253,6 +261,7 @@ $('sendPopup').addEventListener('cancel',function(e){e.preventDefault();this.clo
 /* ---------- envoi ---------- */
 form.addEventListener('submit',function(e){
   e.preventDefault();
+  if(isSending)return;
   if($('site_web')&&$('site_web').value)return;           // anti-spam : champ piège rempli par un robot
   var bad=ORDER.map(function(i){return check(i,true)}).filter(Boolean);
   if(bad.length){
@@ -263,16 +272,17 @@ form.addEventListener('submit',function(e){
   msg.textContent='';
   var data=collectData(),body=toText(data),subject="Fiche d'adhésion BAF – "+$('prenom').value+' '+$('nom').value;
   $('out').value='À : '+TO+'\nObjet : '+subject+'\n\n'+body;
-  var hasEmailJS=EMAILJS.service&&EMAILJS.template&&EMAILJS.key;
+  var hasEmailJS=EMAILJS.serviceId&&EMAILJS.templateId&&EMAILJS.publicKey;
   if(!hasEmailJS){
-    showDraftPopup();
-    setTimeout(function(){window.location.href='mailto:'+TO+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)},100);
+    msg.textContent='Configuration EmailJS incomplète. Renseignez Public Key, Service ID et Template ID dans js/config.js.';
+    show(false);
     return;
   }
+  isSending=true;
   sendBtn.disabled=true;sendBtn.textContent='Envoi en cours…';
   retry(function(){return send(subject,body,data)},0)
-    .then(function(){resetBtn();show(true)})
-    .catch(function(){resetBtn();show(false)});
+    .then(function(){isSending=false;resetBtn();show(true)})
+    .catch(function(){isSending=false;resetBtn();show(false)});
 });
 
 /* ---------- boutons ---------- */

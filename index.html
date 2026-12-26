@@ -17,22 +17,22 @@
 <hr>
 
 <form id="f" novalidate>
-<label for="nom">Nom : <span class="req">*</span></label><input id="nom" type="text" autocomplete="family-name">
-<label for="prenom">Prénom : <span class="req">*</span></label><input id="prenom" type="text" autocomplete="given-name">
+<label for="nom">Nom : <span class="req">*</span></label><input id="nom" name="nom" type="text" autocomplete="family-name">
+<label for="prenom">Prénom : <span class="req">*</span></label><input id="prenom" name="prenom" type="text" autocomplete="given-name">
 <div class="row">
-<div><label for="dn">Date de naissance :</label><input id="dn" type="date"></div>
-<div><label for="ln">Lieu de naissance :</label><input id="ln" type="text"></div>
+<div><label for="dn">Date de naissance :</label><input id="dn" name="date_naissance" type="date"></div>
+<div><label for="ln">Lieu de naissance :</label><input id="ln" name="lieu_naissance" type="text"></div>
 </div>
-<label for="prof">Profession :</label><input id="prof" type="text">
-<label for="tel">Téléphone : <span class="req">*</span></label><input id="tel" type="tel" autocomplete="tel" inputmode="tel">
-<label for="quartier">Quartier / Village :</label><input id="quartier" type="text">
-<label for="urg">Personne à contacter en cas d'urgence :</label><input id="urg" type="text" placeholder="Nom et téléphone">
-<label for="cot">Montant de la cotisation :</label><input id="cot" type="text" inputmode="decimal" placeholder="ex. 5 000 FCFA">
+<label for="prof">Profession :</label><input id="prof" name="profession" type="text">
+<label for="tel">Téléphone : <span class="req">*</span></label><input id="tel" name="telephone" type="tel" autocomplete="tel" inputmode="tel">
+<label for="quartier">Quartier / Village :</label><input id="quartier" name="quartier" type="text">
+<label for="urg">Personne à contacter en cas d'urgence :</label><input id="urg" name="urgence" type="text" placeholder="Nom et téléphone">
+<label for="cot">Montant de la cotisation :</label><input id="cot" name="cotisation" type="text" inputmode="decimal" placeholder="ex. 5 000 FCFA">
 <div class="row">
-<div><label for="sig">Signature de l'adhérent : <span class="req">*</span></label><input id="sig" type="text" placeholder="Tapez votre nom complet"></div>
-<div><label for="bur">Date et Signature du Bureau :</label><input id="bur" type="text" placeholder="Réservé au bureau"></div>
+<div><label for="sig">Signature de l'adhérent : <span class="req">*</span></label><input id="sig" name="signature_adherent" type="text" placeholder="Tapez votre nom complet"></div>
+<div><label for="bur">Date et Signature du Bureau :</label><input id="bur" name="bureau" type="text" placeholder="Réservé au bureau"></div>
 </div>
-<div class="eng"><label><input id="eng" type="checkbox"><span><b>Engagement :</b> Je m'engage à respecter le règlement intérieur et à participer aux activités de solidarité de l'association. <span class="req req-red">*</span></span></label></div>
+<div class="eng"><label><input id="eng" name="engagement" type="checkbox"><span><b>Engagement :</b> Je m'engage à respecter le règlement intérieur et à participer aux activités de solidarité de l'association. <span class="req req-red">*</span></span></label></div>
 <div class="hp" aria-hidden="true"><label>Ne pas remplir<input type="text" id="site_web" tabindex="-1" autocomplete="off"></label></div>
 <div class="msg" id="msg" role="alert"></div>
 <div class="btns"><button type="button" class="cancel" id="cancel">Annuler</button><button type="submit" class="submit">Envoyer</button></div>
