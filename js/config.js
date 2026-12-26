@@ -3,7 +3,7 @@ window.BAF_CONFIG = {
   // Adresse qui reçoit les fiches
   to: 'chrysatallogho@gmail.com',
 
-  // Option B (par défaut) : envoi via FormSubmit -> laisser les 3 valeurs vides.
-  // Option A (facultatif) : envoi via EmailJS depuis votre compte Hotmail/Outlook -> remplir les 3 valeurs.
+  // Mode simple (par défaut) : l'application ouvre un brouillon e-mail.
+  // EmailJS est facultatif : renseignez les 3 valeurs ci-dessous pour l'envoi automatique.
   emailjs: { service: '', template: '', key: '' }
 };

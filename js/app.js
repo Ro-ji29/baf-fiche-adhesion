@@ -212,6 +212,14 @@ function show(ok){
   showPopup(ok);
   form.hidden=true;$('done').hidden=false;$('ok').hidden=!ok;$('ko').hidden=ok;window.scrollTo(0,0);
 }
+function showDraftPopup(){
+  var popup=$('sendPopup'),title=$('sendPopupTitle'),text=$('sendPopupText');
+  popup.classList.remove('success','failure');
+  title.textContent='Courriel prêt';
+  text.textContent='Votre application e-mail doit ouvrir un brouillon adressé à '+TO+'. Vérifiez le contenu puis appuyez sur Envoyer dans votre messagerie.';
+  if(typeof popup.showModal==='function'){if(!popup.open)popup.showModal()}
+  else window.alert(title.textContent+'\n\n'+text.textContent);
+}
 function resetBtn(){sendBtn.disabled=false;sendBtn.textContent='Envoyer'}
 
 $('sendPopupClose').addEventListener('click',function(){$('sendPopup').close()});
@@ -230,6 +238,12 @@ form.addEventListener('submit',function(e){
   msg.textContent='';
   var data=collectData(),body=toText(data),subject="Fiche d'adhésion BAF – "+$('prenom').value+' '+$('nom').value;
   $('out').value='À : '+TO+'\nObjet : '+subject+'\n\n'+body;
+  var hasEmailJS=EMAILJS.service&&EMAILJS.template&&EMAILJS.key;
+  if(!hasEmailJS){
+    window.location.href='mailto:'+TO+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    showDraftPopup();
+    return;
+  }
   sendBtn.disabled=true;sendBtn.textContent='Envoi en cours…';
   retry(function(){return send(subject,body,data)},0)
     .then(function(){resetBtn();show(true)})
