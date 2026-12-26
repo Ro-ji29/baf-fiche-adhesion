@@ -61,11 +61,13 @@ Les champs transmis sont : `nom`, `prenom`, `date_naissance`, `lieu_naissance`, 
 - La page applique une politique de sécurité du contenu (CSP), limite les sources externes autorisées et réduit les informations de référence.
 - Les contrôles côté navigateur améliorent la sécurité et l'expérience, mais ne remplacent pas la protection serveur, les limites d'envoi ni la validation de l'adresse de réception.
 
-## Mettre en ligne (GitHub Pages)
+## Mettre en ligne sur Netlify
 
-1. Créer un dépôt public (ex. `fiche-adhesion-baf`) et y déposer tout le contenu de ce dossier.
-2. `Settings > Pages` : branche `main`, dossier `/ (root)`.
-3. Lien public : `https://chrysatallogho-afk.github.io/fiche-adhesion-baf/`
-4. Envoyer une fiche de test et cliquer sur le lien d'activation FormSubmit reçu par e-mail.
+1. Importez le dépôt GitHub dans Netlify.
+2. Conservez une commande de build vide.
+3. Définissez le dossier de publication sur `.`.
+4. Déployez, puis envoyez une soumission test depuis l'URL Netlify.
+5. Vérifiez `Forms` > `adhesion`.
+6. Dans les notifications du site, configurez une notification e-mail vers `chrysatallogho@gmail.com`.
 
-Autres hébergements gratuits possibles : Netlify Drop, Cloudflare Pages.
+Ne configurez pas ce formulaire pour GitHub Pages : Netlify Forms nécessite un déploiement Netlify.
