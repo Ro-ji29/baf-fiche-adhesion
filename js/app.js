@@ -6,6 +6,7 @@ var EMAILJS=(window.BAF_CONFIG||{}).emailjs||{service:'',template:'',key:''};
 'use strict';
 var $=function(i){return document.getElementById(i)};
 var form=$('f'),msg=$('msg'),sendBtn=document.querySelector('.submit');
+var mailtoResult=null;
 var LEGACY_DRAFT='baf_fiche_brouillon';
 
 /* ---------- utilitaires ---------- */
@@ -198,10 +199,18 @@ function showPopup(ok){
   var popup=$('sendPopup'),title=$('sendPopupTitle'),text=$('sendPopupText');
   popup.classList.toggle('success',ok);
   popup.classList.toggle('failure',!ok);
-  title.textContent=ok?'Envoi réussi':'Envoi non confirmé';
-  text.textContent=ok?
-    'Votre fiche a été envoyée avec succès. Merci pour votre adhésion.' :
-    "L'envoi n'a pas abouti. Vous pourrez renvoyer la fiche par e-mail ou la copier.";
+  if(mailtoResult==='sent'){
+    title.textContent='Envoi confirmé';
+    text.textContent='Vous avez indiqué avoir envoyé la fiche depuis votre application e-mail. La réception ne peut pas être vérifiée automatiquement.';
+  }else if(mailtoResult==='not_sent'){
+    title.textContent='Envoi non effectué';
+    text.textContent='Vous avez indiqué ne pas avoir envoyé la fiche. Vous pouvez revenir à votre fiche ou copier le texte.';
+  }else{
+    title.textContent=ok?'Envoi réussi':'Envoi non confirmé';
+    text.textContent=ok?
+      'Votre fiche a été envoyée avec succès. Merci pour votre adhésion.' :
+      "L'envoi n'a pas abouti. Vous pourrez renvoyer la fiche par e-mail ou la copier.";
+  }
   $('sendPopupClose').hidden=false;
   $('sendPopupSent').hidden=true;
   $('sendPopupNotSent').hidden=true;
@@ -231,11 +240,14 @@ function resetBtn(){sendBtn.disabled=false;sendBtn.textContent='Envoyer'}
 $('sendPopupClose').addEventListener('click',function(){$('sendPopup').close()});
 $('sendPopupSent').addEventListener('click',function(){
   $('sendPopup').close();
-  form.hidden=true;$('done').hidden=false;$('ok').hidden=false;$('ko').hidden=true;
-  $('ok').querySelector('p').textContent='Vous avez indiqué avoir envoyé la fiche depuis votre application e-mail. La réception ne peut pas être confirmée automatiquement par le site.';
-  window.scrollTo(0,0);
+  mailtoResult='sent';
+  show(true);
 });
-$('sendPopupNotSent').addEventListener('click',function(){ $('sendPopup').close(); });
+$('sendPopupNotSent').addEventListener('click',function(){
+  $('sendPopup').close();
+  mailtoResult='not_sent';
+  show(false);
+});
 $('sendPopup').addEventListener('cancel',function(e){e.preventDefault();this.close()});
 
 /* ---------- envoi ---------- */
@@ -253,8 +265,8 @@ form.addEventListener('submit',function(e){
   $('out').value='À : '+TO+'\nObjet : '+subject+'\n\n'+body;
   var hasEmailJS=EMAILJS.service&&EMAILJS.template&&EMAILJS.key;
   if(!hasEmailJS){
-    window.location.href='mailto:'+TO+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
     showDraftPopup();
+    setTimeout(function(){window.location.href='mailto:'+TO+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)},100);
     return;
   }
   sendBtn.disabled=true;sendBtn.textContent='Envoi en cours…';
