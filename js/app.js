@@ -202,6 +202,9 @@ function showPopup(ok){
   text.textContent=ok?
     'Votre fiche a été envoyée avec succès. Merci pour votre adhésion.' :
     "L'envoi n'a pas abouti. Vous pourrez renvoyer la fiche par e-mail ou la copier.";
+  $('sendPopupClose').hidden=false;
+  $('sendPopupSent').hidden=true;
+  $('sendPopupNotSent').hidden=true;
   if(typeof popup.showModal==='function'){
     if(!popup.open)popup.showModal();
   }else{
@@ -216,13 +219,23 @@ function showDraftPopup(){
   var popup=$('sendPopup'),title=$('sendPopupTitle'),text=$('sendPopupText');
   popup.classList.remove('success','failure');
   title.textContent='Courriel prêt';
-  text.textContent='Votre application e-mail doit ouvrir un brouillon adressé à '+TO+'. Vérifiez le contenu puis appuyez sur Envoyer dans votre messagerie.';
+  text.textContent='Votre application e-mail doit ouvrir un brouillon adressé à '+TO+'. Dans votre messagerie, envoyez-le ou annulez-le, puis confirmez ici.';
+  $('sendPopupClose').hidden=true;
+  $('sendPopupSent').hidden=false;
+  $('sendPopupNotSent').hidden=false;
   if(typeof popup.showModal==='function'){if(!popup.open)popup.showModal()}
   else window.alert(title.textContent+'\n\n'+text.textContent);
 }
 function resetBtn(){sendBtn.disabled=false;sendBtn.textContent='Envoyer'}
 
 $('sendPopupClose').addEventListener('click',function(){$('sendPopup').close()});
+$('sendPopupSent').addEventListener('click',function(){
+  $('sendPopup').close();
+  form.hidden=true;$('done').hidden=false;$('ok').hidden=false;$('ko').hidden=true;
+  $('ok').querySelector('p').textContent='Vous avez indiqué avoir envoyé la fiche depuis votre application e-mail. La réception ne peut pas être confirmée automatiquement par le site.';
+  window.scrollTo(0,0);
+});
+$('sendPopupNotSent').addEventListener('click',function(){ $('sendPopup').close(); });
 $('sendPopup').addEventListener('cancel',function(e){e.preventDefault();this.close()});
 
 /* ---------- envoi ---------- */
