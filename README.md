@@ -1,7 +1,7 @@
 # Fiche d'adhésion – Bitam Assistance Fraternelle (BAF)
 
 Formulaire d'adhésion en ligne (HTML / CSS / JavaScript pur, sans installation).
-Les réponses sont envoyées par e-mail à `chrysatallogho@gmail.com` en arrière-plan.
+Les réponses sont enregistrées par Netlify Forms ; une notification e-mail peut être configurée dans Netlify.
 
 ## Structure du projet
 
@@ -9,7 +9,6 @@ Les réponses sont envoyées par e-mail à `chrysatallogho@gmail.com` en arrièr
 baf-fiche-adhesion/
 ├── index.html          Page du formulaire
 ├── css/style.css       Mise en forme (cadre doré/vert, responsive, impression)
-├── js/config.js        Réglages : adresse de réception, EmailJS (facultatif)
 ├── js/app.js           Validation de chaque champ, collecte et envoi des données
 ├── assets/logo-baf.jpg Logo BTM
 └── .vscode/            Réglages et extensions recommandées pour VS Code
@@ -42,32 +41,22 @@ validation, message d'erreur sous le champ.
 
 Pour modifier une règle, éditez le champ correspondant dans `FIELDS`.
 
-## Envoi des données
+## Envoi des données avec Netlify Forms
 
-### EmailJS
+Le formulaire porte `name="adhesion"` et `data-netlify="true"`. Aucune clé ou service externe n'est requis.
 
-Renseignez uniquement les identifiants publics dans `js/config.js` :
+Après déploiement sur Netlify :
+1. Ouvrez le tableau de bord du site.
+2. Allez dans **Forms** pour vérifier les soumissions reçues.
+3. Configurez **Notifications > Email notifications** pour recevoir chaque nouvelle fiche à l'adresse souhaitée.
+4. Effectuez une soumission test puis recherchez le formulaire `adhesion`.
 
-```js
-emailjs: {
-  publicKey: 'VOTRE_PUBLIC_KEY',
-  serviceId: 'VOTRE_SERVICE_ID',
-  templateId: 'VOTRE_TEMPLATE_ID'
-}
-```
-
-Dans le modèle EmailJS, configurez le destinataire sur `chrysatallogho@gmail.com` ou utilisez `{{to_email}}`.
-Variables disponibles : `{{subject}}`, `{{message}}`, `{{to_email}}`, `{{nom}}`, `{{prenom}}`,
-`{{date_naissance}}`, `{{lieu_naissance}}`, `{{profession}}`, `{{telephone}}`,
-`{{quartier}}`, `{{urgence}}`, `{{cotisation}}`, `{{signature_adherent}}`, `{{bureau}}`,
-`{{engagement}}` et `{{date_fiche}}`.
+Les champs transmis sont : `nom`, `prenom`, `date_naissance`, `lieu_naissance`, `profession`,
+`telephone`, `quartier`, `urgence`, `cotisation`, `signature_adherent`, `bureau`,
+`engagement`, `date_fiche` et `bot-field`.
 
 - `collectData()` rassemble toutes les réponses (+ date et heure de la fiche).
-- L'envoi automatique utilise uniquement EmailJS. FormSubmit n'est plus utilisé.
-- Créez un compte EmailJS, connectez votre service de messagerie, créez un modèle destiné à `chrysatallogho@gmail.com`,
-  puis renseignez `publicKey`, `serviceId` et `templateId` dans `js/config.js`.
-- En cas d'échec, la personne peut envoyer sa fiche par son application e-mail ou copier le texte.
-- Un champ piège invisible (`site_web`) bloque les robots.
+- Un champ piège invisible bloque les robots.
 - Les données ne sont plus enregistrées dans le stockage du navigateur ; l'ancien brouillon éventuel est supprimé.
 - La page applique une politique de sécurité du contenu (CSP), limite les sources externes autorisées et réduit les informations de référence.
 - Les contrôles côté navigateur améliorent la sécurité et l'expérience, mais ne remplacent pas la protection serveur, les limites d'envoi ni la validation de l'adresse de réception.

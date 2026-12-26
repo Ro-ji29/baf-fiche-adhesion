@@ -1,11 +1,5 @@
-/* Fiche d'adhésion BAF – logique du formulaire (validation, collecte, envoi). Réglages : js/config.js */
-var TO=(window.BAF_CONFIG||{}).to||'chrysatallogho@gmail.com';
-var EMAILJS_CONFIG=(window.BAF_CONFIG||{}).emailjs||{};
-var EMAILJS={
-  publicKey:EMAILJS_CONFIG.publicKey||EMAILJS_CONFIG.key||'',
-  serviceId:EMAILJS_CONFIG.serviceId||EMAILJS_CONFIG.service||'',
-  templateId:EMAILJS_CONFIG.templateId||EMAILJS_CONFIG.template||''
-};
+/* Fiche d'adhésion BAF – logique du formulaire (validation, collecte, envoi Netlify Forms). */
+var TO='chrysatallogho@gmail.com';
 
 (function(){
 'use strict';
@@ -174,47 +168,30 @@ function toText(d){
   });
   return lines.join('\n').trim();
 }
-function post(url,payload,json){
+function sendNetlify(data){
+  var payload={
+    'form-name':'adhesion',
+    nom:data.Nom,
+    prenom:data['Prénom'],
+    date_naissance:data['Date de naissance'],
+    lieu_naissance:data['Lieu de naissance'],
+    profession:data.Profession,
+    telephone:data['Téléphone'],
+    quartier:data['Quartier / Village'],
+    urgence:data["Personne à contacter en cas d'urgence"],
+    cotisation:data['Montant de la cotisation'],
+    signature_adherent:data["Signature de l'adhérent"],
+    bureau:data['Date et Signature du Bureau'],
+    engagement:data.Engagement,
+    date_fiche:data['Date de la fiche'],
+    'bot-field':''
+  };
+  var params=new URLSearchParams();
+  Object.keys(payload).forEach(function(key){params.append(key,payload[key])});
   var controller=new AbortController(),timer=setTimeout(function(){controller.abort()},15000);
-  return fetch(url,{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
+  return fetch('/',{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:params.toString()})
     .finally(function(){clearTimeout(timer)})
-    .then(function(r){return r.text().then(function(t){var j={};try{j=JSON.parse(t)}catch(e){}
-      if(!r.ok||j.success===false||j.success==='false')throw new Error('HTTP '+r.status);return j})});
-}
-function send(subject,body,data){
-  if(EMAILJS.serviceId&&EMAILJS.templateId&&EMAILJS.publicKey){
-    var p={
-      subject:subject,message:body,to_email:TO,
-      nom:data.Nom,prenom:data['Prénom'],date_naissance:data['Date de naissance'],
-      lieu_naissance:data['Lieu de naissance'],profession:data.Profession,
-      telephone:data['Téléphone'],quartier:data['Quartier / Village'],
-      urgence:data["Personne à contacter en cas d'urgence"],cotisation:data['Montant de la cotisation'],
-      signature_adherent:data["Signature de l'adhérent"],bureau:data['Date et Signature du Bureau'],
-      engagement:data.Engagement,date_fiche:data['Date de la fiche']
-    };
-    return post('https://api.emailjs.com/api/v1.0/email/send',{
-      service_id:EMAILJS.serviceId,
-      template_id:EMAILJS.templateId,
-      user_id:EMAILJS.publicKey,
-      template_params:p
-    });
-  }
-  return Promise.reject(new Error('EmailJS non configuré'));
-}
-function retry(fn,n){return fn().catch(function(e){if(n<=0)throw e;return new Promise(function(r){setTimeout(r,1200)}).then(function(){return retry(fn,n-1)})})}
-function emailJsError(error){
-  var text=error&&error.message?error.message:String(error||'');
-  if(text==='EmailJS non configuré'||text.indexOf('Configuration')===0)
-    return 'Configuration EmailJS incomplète. Renseignez Public Key, Service ID et Template ID dans js/config.js.';
-  if(text.indexOf('Abort')>=0||text.indexOf('timeout')>=0||text.indexOf('délai')>=0)
-    return 'EmailJS n’a pas répondu à temps. Vérifiez votre connexion puis réessayez.';
-  if(text.indexOf('Failed to fetch')>=0||text.indexOf('NetworkError')>=0)
-    return 'Impossible de joindre EmailJS. Vérifiez votre connexion Internet.';
-  if(text.indexOf('HTTP 400')>=0||text.indexOf('HTTP 401')>=0||text.indexOf('HTTP 403')>=0)
-    return 'EmailJS a refusé la requête. Vérifiez les trois identifiants, les paramètres du modèle et les domaines autorisés.';
-  if(text.indexOf('HTTP')>=0)
-    return 'EmailJS a retourné une erreur ('+text.replace('Error ','')+'). Vérifiez le service et le modèle.';
-  return 'L’envoi EmailJS a échoué. Vérifiez la configuration puis réessayez.';
+    .then(function(response){if(!response.ok)throw new Error('HTTP '+response.status);return response});
 }
 
 /* ---------- affichage ---------- */
@@ -287,18 +264,17 @@ form.addEventListener('submit',function(e){
   msg.textContent='';
   var data=collectData(),body=toText(data),subject="Fiche d'adhésion BAF – "+$('prenom').value+' '+$('nom').value;
   $('out').value='À : '+TO+'\nObjet : '+subject+'\n\n'+body;
-  var hasEmailJS=EMAILJS.serviceId&&EMAILJS.templateId&&EMAILJS.publicKey;
-  if(!hasEmailJS){
-    sendError=emailJsError(new Error('EmailJS non configuré'));msg.textContent=sendError;
-    show(false);
-    return;
-  }
   sendError='';
+  mailtoResult=null;
   isSending=true;
   sendBtn.disabled=true;sendBtn.textContent='Envoi en cours…';
-  retry(function(){return send(subject,body,data)},0)
+  sendNetlify(data)
     .then(function(){isSending=false;resetBtn();show(true)})
-    .catch(function(error){isSending=false;resetBtn();sendError=emailJsError(error);msg.textContent=sendError;show(false)});
+    .catch(function(error){
+      isSending=false;resetBtn();
+      sendError=error&&error.name==='AbortError'?'Netlify n’a pas répondu à temps. Vérifiez votre connexion puis réessayez.':'Impossible d’envoyer la fiche. Vérifiez votre connexion ou que le formulaire est bien déployé sur Netlify.';
+      msg.textContent=sendError;show(false);
+    });
 });
 
 /* ---------- boutons ---------- */
