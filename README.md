@@ -63,13 +63,9 @@ Variables disponibles : `{{subject}}`, `{{message}}`, `{{to_email}}`, `{{nom}}`,
 `{{engagement}}` et `{{date_fiche}}`.
 
 - `collectData()` rassemble toutes les réponses (+ date et heure de la fiche).
-- **Option B (par défaut)** : envoi via [FormSubmit](https://formsubmit.co) vers l'adresse `to` de `js/config.js`.
-  **Activation unique** : après le premier envoi de test, FormSubmit envoie un e-mail à `chrysatallogho@gmail.com` ;
-  cliquez sur le lien d'activation. Sans cela, les fiches n'arrivent pas.
-  L'expéditeur affiché est FormSubmit (il n'est pas possible de le changer).
-- **Option A (facultatif)** : envoi depuis `chrisat1@hotmail.ca` via [EmailJS](https://www.emailjs.com) :
-  créez un compte, connectez le compte Hotmail/Outlook (Email Services), créez un modèle destiné à `chrysatallogho@gmail.com`
-  (variables : `{{message}}`, `{{subject}}`, `{{to_email}}`), puis renseignez `service`, `template` et `key` (clé publique) dans `js/config.js`.
+- L'envoi automatique utilise uniquement EmailJS. FormSubmit n'est plus utilisé.
+- Créez un compte EmailJS, connectez votre service de messagerie, créez un modèle destiné à `chrysatallogho@gmail.com`,
+  puis renseignez `publicKey`, `serviceId` et `templateId` dans `js/config.js`.
 - En cas d'échec, la personne peut envoyer sa fiche par son application e-mail ou copier le texte.
 - Un champ piège invisible (`site_web`) bloque les robots.
 - Les données ne sont plus enregistrées dans le stockage du navigateur ; l'ancien brouillon éventuel est supprimé.

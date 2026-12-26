@@ -13,6 +13,7 @@ var $=function(i){return document.getElementById(i)};
 var form=$('f'),msg=$('msg'),sendBtn=document.querySelector('.submit');
 var mailtoResult=null;
 var isSending=false;
+var sendError='';
 var LEGACY_DRAFT='baf_fiche_brouillon';
 
 /* ---------- utilitaires ---------- */
@@ -201,6 +202,20 @@ function send(subject,body,data){
   return Promise.reject(new Error('EmailJS non configuré'));
 }
 function retry(fn,n){return fn().catch(function(e){if(n<=0)throw e;return new Promise(function(r){setTimeout(r,1200)}).then(function(){return retry(fn,n-1)})})}
+function emailJsError(error){
+  var text=error&&error.message?error.message:String(error||'');
+  if(text==='EmailJS non configuré'||text.indexOf('Configuration')===0)
+    return 'Configuration EmailJS incomplète. Renseignez Public Key, Service ID et Template ID dans js/config.js.';
+  if(text.indexOf('Abort')>=0||text.indexOf('timeout')>=0||text.indexOf('délai')>=0)
+    return 'EmailJS n’a pas répondu à temps. Vérifiez votre connexion puis réessayez.';
+  if(text.indexOf('Failed to fetch')>=0||text.indexOf('NetworkError')>=0)
+    return 'Impossible de joindre EmailJS. Vérifiez votre connexion Internet.';
+  if(text.indexOf('HTTP 400')>=0||text.indexOf('HTTP 401')>=0||text.indexOf('HTTP 403')>=0)
+    return 'EmailJS a refusé la requête. Vérifiez les trois identifiants, les paramètres du modèle et les domaines autorisés.';
+  if(text.indexOf('HTTP')>=0)
+    return 'EmailJS a retourné une erreur ('+text.replace('Error ','')+'). Vérifiez le service et le modèle.';
+  return 'L’envoi EmailJS a échoué. Vérifiez la configuration puis réessayez.';
+}
 
 /* ---------- affichage ---------- */
 function showPopup(ok){
@@ -217,7 +232,7 @@ function showPopup(ok){
     title.textContent=ok?'Envoi réussi':'Envoi non confirmé';
     text.textContent=ok?
       'Votre fiche a été envoyée avec succès. Merci pour votre adhésion.' :
-      "L'envoi n'a pas abouti. Vous pourrez renvoyer la fiche par e-mail ou la copier.";
+      (sendError||"L'envoi n'a pas abouti. Vous pourrez renvoyer la fiche par e-mail ou la copier.");
   }
   $('sendPopupClose').hidden=false;
   $('sendPopupSent').hidden=true;
@@ -274,15 +289,16 @@ form.addEventListener('submit',function(e){
   $('out').value='À : '+TO+'\nObjet : '+subject+'\n\n'+body;
   var hasEmailJS=EMAILJS.serviceId&&EMAILJS.templateId&&EMAILJS.publicKey;
   if(!hasEmailJS){
-    msg.textContent='Configuration EmailJS incomplète. Renseignez Public Key, Service ID et Template ID dans js/config.js.';
+    sendError=emailJsError(new Error('EmailJS non configuré'));msg.textContent=sendError;
     show(false);
     return;
   }
+  sendError='';
   isSending=true;
   sendBtn.disabled=true;sendBtn.textContent='Envoi en cours…';
   retry(function(){return send(subject,body,data)},0)
     .then(function(){isSending=false;resetBtn();show(true)})
-    .catch(function(){isSending=false;resetBtn();show(false)});
+    .catch(function(error){isSending=false;resetBtn();sendError=emailJsError(error);msg.textContent=sendError;show(false)});
 });
 
 /* ---------- boutons ---------- */
