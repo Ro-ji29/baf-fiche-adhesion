@@ -44,6 +44,24 @@ Pour modifier une règle, éditez le champ correspondant dans `FIELDS`.
 
 ## Envoi des données
 
+### EmailJS
+
+Renseignez uniquement les identifiants publics dans `js/config.js` :
+
+```js
+emailjs: {
+  publicKey: 'VOTRE_PUBLIC_KEY',
+  serviceId: 'VOTRE_SERVICE_ID',
+  templateId: 'VOTRE_TEMPLATE_ID'
+}
+```
+
+Dans le modèle EmailJS, configurez le destinataire sur `chrysatallogho@gmail.com` ou utilisez `{{to_email}}`.
+Variables disponibles : `{{subject}}`, `{{message}}`, `{{to_email}}`, `{{nom}}`, `{{prenom}}`,
+`{{date_naissance}}`, `{{lieu_naissance}}`, `{{profession}}`, `{{telephone}}`,
+`{{quartier}}`, `{{urgence}}`, `{{cotisation}}`, `{{signature_adherent}}`, `{{bureau}}`,
+`{{engagement}}` et `{{date_fiche}}`.
+
 - `collectData()` rassemble toutes les réponses (+ date et heure de la fiche).
 - **Option B (par défaut)** : envoi via [FormSubmit](https://formsubmit.co) vers l'adresse `to` de `js/config.js`.
   **Activation unique** : après le premier envoi de test, FormSubmit envoie un e-mail à `chrysatallogho@gmail.com` ;
