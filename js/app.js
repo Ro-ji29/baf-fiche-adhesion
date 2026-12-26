@@ -142,6 +142,8 @@ try{localStorage.removeItem(LEGACY_DRAFT)}catch(e){}
 
 /* ---------- réception / collecte des données ---------- */
 function collectData(){
+  var dateFiche=new Date().toLocaleString('fr-FR');
+  $('date_fiche').value=dateFiche;
   var d={
     'Nom':$('nom').value,'Prénom':$('prenom').value,'Date de naissance':fmtDate($('dn').value),
     'Lieu de naissance':$('ln').value,'Profession':$('prof').value,'Téléphone':$('tel').value,
@@ -149,7 +151,7 @@ function collectData(){
     'Montant de la cotisation':$('cot').value,"Signature de l'adhérent":$('sig').value,
     'Date et Signature du Bureau':$('bur').value,
     'Engagement':$('eng').checked?'Accepté':'Non accepté',
-    'Date de la fiche':new Date().toLocaleString('fr-FR')
+    'Date de la fiche':dateFiche
   };
   return d;
 }

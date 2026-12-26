@@ -58,7 +58,7 @@ Les champs transmis sont : `nom`, `prenom`, `date_naissance`, `lieu_naissance`, 
 - `collectData()` rassemble toutes les réponses (+ date et heure de la fiche).
 - Un champ piège invisible bloque les robots.
 - Les données ne sont plus enregistrées dans le stockage du navigateur ; l'ancien brouillon éventuel est supprimé.
-- La page applique une politique de sécurité du contenu (CSP), limite les sources externes autorisées et réduit les informations de référence.
+- Aucun identifiant secret ou clé API n'est requis.
 - Les contrôles côté navigateur améliorent la sécurité et l'expérience, mais ne remplacent pas la protection serveur, les limites d'envoi ni la validation de l'adresse de réception.
 
 ## Mettre en ligne sur Netlify
